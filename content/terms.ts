@@ -1,0 +1,85 @@
+export type TermsSection = { title: string; points: string[] };
+
+export const terms: TermsSection[] = [
+  {
+    title: "Retreat Leaders & Venue Rental",
+    points: [
+      "All bookings are handled on a first come, first served basis and are only confirmed once a downpayment is received.",
+      "A 1–3 part payment plan is worked out when you book Gaia Retreat Center for your event.",
+      "We suggest covering your guests' meals, massages and other expenses in your final downpayment; if paid on arrival, we accept cash only in major currencies.",
+      "Payment must arrive in our bank before the due date shown on your invoice.",
+      "An additional USD 40 must be added to each transfer to cover international bank transfer fees.",
+      "Any missing amount will be shown on your invoice-receipt and settled in cash at check-in.",
+      "Invoices are valid for 7 days from the date of issue, after which the booking is released if payment hasn't been arranged.",
+      "Off-site guests pay an entrance fee of USD 15 per person per day for access to the far infrared sauna, pool, hot tub, towels, yoga equipment, tea and water.",
+      "A complimentary daily breakfast buffet is included for all on-site guests; an extra charge applies for off-site guests.",
+      "A temporary work permit fee is mandatory and will be added to your invoice.",
+      "A 10% penalty fee applies to any deposit paid more than 14 days after its due date.",
+      "If a deposit is still pending after 6 weeks, Gaia Retreat Center may cancel the retreat and keep all deposits paid.",
+    ],
+  },
+  {
+    title: "Retreat Leader Cancellation & Postponement",
+    points: [
+      "No refunds or reimbursements are made when a retreat is cancelled, under any life circumstances, emergency or force majeure.",
+      "All deposits are forfeited if a facilitator cancels or postpones 1 month or less before the retreat start date.",
+      "Postponing less than 2 months before the start date incurs a penalty of 50% of the total rental fee on the invoice, excluding tax and service.",
+      "Postponing less than 6 months before the start date incurs a penalty of 30% of the total rental fee on the invoice, excluding tax and service.",
+      "Postponing more than 6 months before the start date incurs a penalty of 15% of the total rental fee on the invoice, excluding tax and service.",
+      "After a postponement, a 12-month window is offered to choose new dates based on availability.",
+      "Other invoice payments stay due on their original dates unless rescheduled with management; only the last payment may move, falling due 1 month before the new dates.",
+      "If no postponement fee has been paid and Bali's airport is closed to international flights 1 month before the original date, a 6-month window to postpone is offered at no penalty.",
+      "If a postponement fee has been paid and the airport is closed 1 month before the original date, the fee is applied to your retreat meal budget and a 6-month no-penalty window is offered; extending to a 12-month window incurs a fee (20%).",
+      "If a postponement fee has been paid and the airport is open 1 month before the retreat, the fee is non-refundable, non-transferable and retained for operational expenses.",
+      "Only one cancellation or date change is allowed per booking; rescheduled dates are fixed and cannot be moved again.",
+    ],
+  },
+  {
+    title: "Detox & Meditation Guests",
+    points: [
+      "Bookings for the Signature Detox Retreat and Transcendental Meditation Retreat are first come, first served and confirmed only once a downpayment is received.",
+      "No refunds or reimbursements are made when cancelling a Detox or TM Retreat, under any life circumstances, emergency or force majeure.",
+      "No credit is given for arriving late or leaving early, and there are no partial refunds for unused services.",
+      "When booking six months in advance, a 50% non-refundable deposit is paid and the remaining 50% is due one month before the retreat start date.",
+      "When booking within six months of the retreat, full 100% payment is required.",
+      "An additional USD 40 per transfer is added to your invoice to cover international bank transfer fees.",
+      "Any missing amount will be shown on your invoice-receipt and settled in cash or by credit card at check-in.",
+      "Invoices are valid for 3 days from the date of issue, after which the booking is released if payment hasn't been arranged.",
+    ],
+  },
+  {
+    title: "Check-in, Transfers & House Rules",
+    points: [
+      "Check-in is at 2:00 PM and check-out is at 12:00 PM for all bookings.",
+      "Early arrivals and late departures are subject to villa and room availability.",
+      "A minimum stay of 3 nights is required for complimentary airport pick-up and drop-off in both directions.",
+      "Otherwise, airport transfers cost IDR 300,000 each way between the airport and Villa Gaia.",
+      "Transfers included in all retreats run strictly from the airport or a hotel to Villa Gaia and back, not to other destinations.",
+      "Windows and bedroom doors must be closed while the air-conditioning is on.",
+      "Under our eco-friendly policy, lights and air-conditioning must be switched off when you leave the villa, and staff may do so on your behalf.",
+    ],
+  },
+  {
+    title: "Liability & Insurance",
+    points: [
+      "Facilitators and guests assume full responsibility for themselves and release PT. Gaia Retreat Center, Villa Gaia, its owners, employees and service providers for the duration of their travel and stay.",
+      "PT. Gaia Retreat Center and Villa Gaia are not responsible for injuries, losses or damages relating to accommodation, facilities, ground transportation, illness, Acts of God, local laws, weather delays, accidents or health problems during your stay, in transit or on tours.",
+      "If force majeure, government action, a pandemic or weather forces airport closures or travel bans, your full payment will be credited to another date within 6 months of the original booking.",
+      "Travelers are responsible for obtaining appropriate travel insurance covering these risks.",
+      "No refunds are issued for delayed or cancelled travel plans except as stated above.",
+      "We recommend foreigners enter Indonesia with a passport valid for more than six months after their departure date from Indonesia.",
+      "We are not responsible for costs a guest incurs preparing for a cancelled trip, such as flight cancellations, illness, ticketing problems or travel delays.",
+    ],
+  },
+  {
+    title: "Privacy Policy",
+    points: [
+      "Through our website form, mailing list, Facebook and Instagram we collect your full name, email address, optional mobile number, how you heard about us and your program booking selection.",
+      "We use this information only to support your bookings and inquiries.",
+      "Your details are added manually by you via the mailing list submission form on our website.",
+      "We keep your information for as long as you remain subscribed, and you can unsubscribe at any time.",
+      "We do not share your personal details with any third party.",
+      "You can double opt in to edit your details, or click unsubscribe in any mailing to remove yourself completely.",
+    ],
+  },
+];

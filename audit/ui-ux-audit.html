@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaia UI/UX Audit</title>
+<style>
+  :root {
+    --bg: #f6f2ea; --panel: #fffdf9; --ink: #1d1a15; --muted: #6b6359; --line: #e3dccf;
+    --crit: #b42318; --high: #c2570c; --med: #9a7b12; --low: #4b6b5c; --accent: #79501f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12100c; --panel: #1b1813; --ink: #efe8dc; --muted: #a59b8c; --line: #2e2a22;
+      --crit: #f97066; --high: #f79009; --med: #e2c044; --low: #8fc1a9; --accent: #d9b27a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12100c; --panel: #1b1813; --ink: #efe8dc; --muted: #a59b8c; --line: #2e2a22;
+    --crit: #f97066; --high: #f79009; --med: #e2c044; --low: #8fc1a9; --accent: #d9b27a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1 { font: 600 clamp(28px, 4vw, 40px)/1.1 Georgia, serif; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font: 600 22px/1.2 Georgia, serif; margin: 48px 0 14px; }
+  p.lead { color: var(--muted); max-width: 70ch; margin: 0 0 28px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 28px; line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .themes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .theme { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .theme h3 { margin: 0 0 6px; font-size: 15px; }
+  .theme p { margin: 0; color: var(--muted); font-size: 14px; }
+  .controls { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0; display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); }
+  .controls input, .controls select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+  .controls input { flex: 1 1 220px; }
+  .count { align-self: center; color: var(--muted); font-size: 13px; margin-left: auto; }
+  .list { display: grid; gap: 10px; margin-top: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--sev); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; }
+  .card .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: var(--sev); }
+  :root[data-theme="dark"] .pill { color: #12100c; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill { color: #12100c; } }
+  .tag { border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+  .id { font-family: ui-monospace, Consolas, monospace; }
+  .card h4 { grid-column: 1; margin: 2px 0 0; font-size: 15px; }
+  .card .issue, .card .fix { grid-column: 1; margin: 0; }
+  .card .fix { color: var(--muted); font-size: 14px; }
+  .card .fix::before { content: "Fix → "; color: var(--accent); font-weight: 600; }
+  .card a.shot { grid-column: 2; grid-row: 1 / span 4; align-self: start; display: block; width: 160px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+  .card a.shot img { display: block; width: 100%; height: 100px; object-fit: cover; }
+  .opt { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .opt table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .opt td, .opt th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .opt th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: color-mix(in srgb, var(--line) 60%, transparent); padding: 1px 5px; border-radius: 4px; }
+  .theme-toggle { float: right; font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  @media (max-width: 640px) {
+    .card { grid-template-columns: 1fr; }
+    .card a.shot { grid-column: 1; grid-row: auto; width: 100%; }
+    .card a.shot img { height: 160px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="theme-toggle" id="themeToggle" type="button">Toggle theme</button>
+  <h1>Gaia Retreat Center: UI/UX Audit</h1>
+  <p class="lead">A full UI and UX review of the redesigned site (localhost build, 23 Oct 2026). All 13 routes plus the 404 page were checked at desktop 1440×900, tablet 1024×768 and mobile 390×844, using agent-browser and Playwright. Every finding below was seen in a screenshot or measured in the DOM. Click a thumbnail to open the evidence.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>What matters most</h2>
+  <div class="themes">
+    <div class="theme"><h3>1 · Photography is the biggest weakness</h3><p>Facebook banners, stock composites, Instagram screenshots, testimonial flyers and magazine crops are used as photos. Many sources are 400–1100px wide but shown full-bleed at 1400px+, so they look soft or pixelated. Several photos don't match their captions (Monkey Forest, Kecak, Tegenungan).</p></div>
+    <div class="theme"><h3>2 · Out-of-date content</h3><p>Both "upcoming" hosted retreats ended in 2025, and the enquiry form still defaults to one of them. Rates and CTAs say "2026" with 10 weeks of the year left, and some cards say "Any day · 2026".</p></div>
+    <div class="theme"><h3>3 · Header is cramped at 1024px</h3><p>At tablet-landscape width the logo, the four quick links, Enquire and Menu don't fit. The Menu pill touches the panel edge on every page.</p></div>
+    <div class="theme"><h3>4 · Inconsistent left gutters</h3><p>The text column starts at 52px in heroes and CTAs but at 76–92px in split sections (<code>xl:px-16</code> / <code>xl:px-20</code>). The left edge steps in and out as you scroll on Detox, TM, Upcoming, Contact and Terms.</p></div>
+    <div class="theme"><h3>5 · Pricing is hard to read</h3><p>Heroes say "from $780 / $1,695 per person", but the pricing blocks lead with per-room totals. Tax is +16% on Detox and 21% on TM. Therapies prices are in IDR, Venue extras in USD, and the two pages disagree.</p></div>
+    <div class="theme"><h3>6 · Accessibility gaps</h3><p>The menu overlay and lightbox don't move or trap focus, and Escape doesn't close the menu. The 1px gold focus ring is nearly invisible on cream. Form labels are below 4.5:1 contrast. Many caps links are 10–11px with tap targets of 14–30px.</p></div>
+  </div>
+
+  <h2>All findings</h2>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search issues, pages, files…" aria-label="Search findings">
+    <select id="fSev" aria-label="Severity"><option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select>
+    <select id="fPage" aria-label="Page"><option value="">All pages</option></select>
+    <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="list" id="list"></div>
+
+  <h2>Deployment size and optimization</h2>
+  <div class="opt">
+    <table>
+      <tr><th>Item</th><th>Before</th><th>After</th><th>Status</th></tr>
+      <tr><td><code>public/images</code>: 143 of 387 images are not referenced by any page</td><td>81.5 MB · 387 files</td><td>36.9 MB · 244 files</td><td>Script ready: <code>node scripts/slim-images.mjs</code> (dry run verified). Needs your go-ahead because it deletes and overwrites files. Full backup is in <code>D:/40 projects/gaiaretreatcenter-image-backup</code>.</td></tr>
+      <tr><td>Re-encode the used images to a 1920px max edge, WebP q72; keep the original if it's already smaller</td><td>61.9 MB</td><td>36.9 MB</td><td>Included in the same script</td></tr>
+      <tr><td>Image manifest: strip the harvest-only fields (<code>original</code>, <code>pages</code>)</td><td>104 KB</td><td>~30 KB</td><td>Included in the same script</td></tr>
+      <tr><td><code>next.config.ts</code>: WebP only (AVIF removed), drop the 2400px variant, 31-day image cache</td><td>2 formats × 7 sizes</td><td>1 format × 6 sizes</td><td>Done. Fewer image transformations and less cache used on Vercel.</td></tr>
+      <tr><td><code>.vercelignore</code>: exclude <code>scripts/</code>, <code>audit/</code>, build info</td><td>n/a</td><td>n/a</td><td>Done</td></tr>
+    </table>
+    <p style="color:var(--muted);font-size:14px;margin:12px 0 0">Note: many audit items ask for <em>higher-resolution</em> replacement photos (≥1920px for full-bleed). The 1920px cap only shrinks images larger than that, so replacements can go in at 1920px with no loss.</p>
+  </div>
+</div>
+
+<script>
+// [id, severity, category, page, viewports, title, issue, fix, screenshot]
+const F = [
+// ---------- Global ----------
+["G-01","high","responsive","Global · Header","1024","Header row overflows at 1024px","The logo, 4 quick links (gap-9), Enquire and Menu need ~973px in ~936px. The logo sits ~20px from RETREATS and the Menu pill is pushed onto the rounded edge of the panel.","Show quick links from xl instead of lg (components/layout/Nav.tsx:68 → hidden xl:flex), or use gap-6 and a smaller wordmark at lg.","home/t-00-hero.png"],
+["G-02","high","overlap","Global · Menu overlay","desktop, tablet","Header sits on top of the open menu","With the menu open, the logo, quick links, Enquire and Close stay on top. The gold logo disappears over light photos, RETREATS straddles the photo/panel seam, and the quick links duplicate the menu list.","Hide the quick-links nav while open, use a cream logo or add a top scrim on the image panel (Nav.tsx:60–123).","home/d-menu-hover-rooms.png"],
+["G-03","high","accessibility","Global · Menu overlay","all","Escape doesn't close the menu; focus isn't trapped","Escape leaves aria-expanded=true. Focus isn't trapped and the page behind stays tabbable and in the accessibility tree.","Add an Escape handler, trap focus, and set inert on <main> while open (Nav.tsx:47).","home/d-menu.png"],
+["G-04","medium","typography","Global · Menu overlay","all","Sub-links are tiny and wrap awkwardly","Child links are ~10.9px caps at 60% opacity with ~16px tap height. 'Detox & Yoga' sits inline but 'Transcendental Meditation' wraps under it. Activities is filed under Venue Rental.","Put children on their own row at ≥0.75rem with py-2, and move Activities (Nav.tsx:137,148).","home/d-menu.png"],
+["G-05","high","accessibility","Global · Focus ring","all","Keyboard focus is nearly invisible on cream","The global :focus-visible ring is a 1px gold outline, 1.68:1 contrast on cream.","2px outline in currentColor, or bronze on light surfaces (app/globals.css:63).","misc/contact-d-focus-submit.png"],
+["G-06","high","accessibility","Global · Lightbox","desktop","Lightbox doesn't move or trap focus","On open, focus stays on the thumbnail behind the modal and Tab moves through the page underneath. No aria-label, counter or caption; focus isn't returned on close.","Focus the close button, trap Tab, restore focus, and add 'n / total' and an aria-label (components/ui/Lightbox.tsx:41).","venue/rm-d-lightbox.png"],
+["G-07","medium","accessibility","Global · Footer","all","Footer tap targets too small; YouTube orphaned","Social links are 14px tall at 9.9px, nav links 19px, and Join is 60×30. 'YOUTUBE' wraps alone onto a second line.","Add py-3 / min-h-11, make the input and button h-11, and keep the social row on one line (components/layout/Footer.tsx:70,74).","home/d-19-y13680.png"],
+["G-08","high","image","Global · Hero & CTA images","mobile, desktop","Full-bleed images are blurry on phones","sizes='100vw', but on a portrait phone a cover-cropped landscape image needs 2–3× the width. The venue hero loads 640w for a ~991px need; the therapies hero needs ~2176px.","Use sizes='(max-aspect-ratio: 3/4) 250vw, 100vw' in PageHero.tsx and ParallaxImage, and supply ≥1920px sources.","venue/vr-m-00.png"],
+["G-09","medium","responsive","Global · Page hero facts","mobile","Hero facts wrap 2+1","On Rooms, Detox, TM and Retreats the three facts wrap, leaving one alone against the bottom edge.","Use grid grid-cols-3 for the facts dl on mobile (components/page/PageHero.tsx).","venue/rm-m-00.png"],
+["G-10","medium","typography","Global · Page hero title","mobile","H1 is too small on phones","clamp(2rem,9.2vw,9rem) gives a ~36px H1 at the bottom of a full-screen hero. That is smaller than the card titles below it, which inverts the hierarchy.","Raise the floor: text-[clamp(3rem,13vw,9rem)] (PageHero.tsx:66).","misc/contact-m-sheet.png"],
+["G-11","medium","seo","Global · SEO","n/a","No canonical; one og:image for every page","No route has a canonical link or og:url, and every page shares the yogagaiarc og:image.","Add alternates.canonical './' and openGraph.url in app/layout.tsx, plus per-page openGraph.images.",""],
+["G-12","low","seo","Global · SEO","n/a","Titles and descriptions too long","/retreats title is 93 characters, and the template suffix adds 33 to every title. Descriptions for / and /rooms are ~170 characters.","Use a shorter template '%s | Gaia Retreat Ubud', titles ≤55 characters and descriptions ≤155.",""],
+["G-13","high","ux","Global · 404","all","Unbranded default 404","The stock Next.js 404: small Arial on pure black, the home page's title, and no way back except the header.","Add app/not-found.tsx with the site shell, display type, links to Home, Retreats and Contact, and metadata title 'Page not found'.","misc/404-d.png"],
+["G-14","medium","alignment","Global · Section gutters","desktop","Left edge steps between sections","Hero, CTA and footer text starts at x=52, but split sections use xl:px-16 or xl:px-20 (x=76–92). Seen on Detox, TM, Upcoming, Contact and Terms.","Use one inner gutter (md:px-10) everywhere, or apply xl:px-16 consistently.","retreats/dd_03.png"],
+["G-15","medium","functional","Global · External links","n/a","Dead facilitator links","bothyoga.com/shakta returns 404, morganwebert.com redirects to a malformed host, and highonchi.com.au and ascencia-bali.com don't resolve. The site-wide wa.link WhatsApp shortener timed out.","Update content/past-retreats.ts, and use a direct https://wa.me/&lt;number&gt; in content/site.ts.",""],
+["G-16","medium","ux","Global · Conversion paths","all","Too many competing enquiry routes","Detox alone has Book (WeTravel), Wufoo form, mailto, header Enquire, /contact and WhatsApp. Venue sends 'Check availability' to Wufoo but its CTA to /contact.","Pick one primary action (Book) and one secondary (Enquire → /contact) per page; let CtaBand take CTA props.","retreats/dd_03.png"],
+
+// ---------- Home ----------
+["H-01","critical","image","Home · Gaia Holistic","all","Clinic image is a pixelated Facebook banner","bali-gh-fb-banner (720×273) is stretched into a 708×957 portrait box, ~3.5× upscale. A white seam runs between its two stock photos.","Use a real ≥1600px portrait of the treatment room (components/home/Clinic.tsx:16).","home/d-14-y10080.png"],
+["H-02","high","image","Home · Coming up","desktop, tablet","Default list image is a smeared blur","The coconut-water photo (604×401 landscape) is cropped into a 590×955 portrait column, ~2.4× upscale.","Use a ≥1200px portrait image, or make the panel landscape (components/home/UpcomingList.tsx:16).","home/d-12-y8640.png"],
+["H-03","high","image","Home · Coming up rows","desktop","Screenshot and stock photos don't match their rows","The 'Wellness & Detox Spa' row shows a video-still screenshot of women doing yoga, not juices. The TM row uses a generic stock woman at a window.","Use real juice/spa and Gaia TM photography with matching alt text (app/page.tsx:86,93).","home/d-upcoming-row3.png"],
+["H-04","high","image","Home · Villa scene ch.3","all","Hand and smartphone behind the headline","img-0016 is a snapshot with a cropped head and a phone directly behind 'FIFTEEN MINUTES TO'.","Use a clean rice-terrace landscape with no people in the text zone.","home/d-06-y4320.png"],
+["H-05","high","image","Home · Villa scene ch.2","desktop, mobile","Low-res, repetitive chapter photo","villa-gaia-bali-pool-2 is 749×562 shown full-bleed (~1.9×). It shows the same veranda angle as chapter 1, barely any pool, sauna or hot tub, and white text over light tiles.","Use a high-res pool or sauna shot, and strengthen the gradient (VillaScene.tsx: from-ink/90 via-ink/30).","home/d-04-y2880.png"],
+["H-06","medium","alignment","Home · Hero","desktop","CTAs wrap into a ragged stack","The two CTAs don't fit their col-span-4 cell, so they wrap with unequal widths and heights (44 vs 46px).","Widen the CTA cell (col-span-5) or use flex-nowrap, and match the button borders (Hero.tsx:68).","home/d-00-hero.png"],
+["H-07","medium","image","Home · Hero","mobile","Mobile crop loses the subject; no Enquire on mobile","object-[50%_30%] leaves one yogi as just an arm and the other half-hidden. The Enquire pill is hidden below sm.","Use a mobile object-position (e.g. 62% 30%) and show a compact Enquire in the mobile header (Nav.tsx:81).","home/m-hero-full.png"],
+["H-08","high","ux","Home · Coming up","all","'Coming up' repeats 'Ways to retreat' with no dates","It lists Detox, TM and villa rental again with the same links. 'Any day · 2026' and 'Your dates' don't match the 'Coming up' promise.","List real dated hosted retreats, or merge or rename the section (e.g. 'Arrive any day').","home/d-11-y7920.png"],
+["H-09","medium","image","Home · Ways to retreat","all","Two near-identical overhead shala shots","The Private Villa Rental and Wellness Retreats cards are both tilted, distorted phone shots of the same floor, with a speaker visible.","Use a villa exterior or pool shot, and a level, well-lit group-practice photo.","home/d-10-y7200.png"],
+["H-10","low","alignment","Home · Ways to retreat","desktop","Card titles at different heights","1- vs 2-line descriptions push the bottom-anchored titles to different baselines.","Give the description a min-height of 2 lines (RetreatsScroller.tsx:99).","home/d-09-y6480.png"],
+["H-11","low","typography","Home · Villa scene captions","desktop","One-word widows in headlines","'MARBLE, TEAK & OPEN / AIR' and 'FIFTEEN MINUTES TO / UBUD'.","Add text-balance or use max-w-5xl (VillaScene.tsx h3).","home/d-03-y2160.png"],
+["H-12","medium","congested","Home · Villa facts strip","mobile","Facts wrap into a ragged grid under the caption","The 5 facts wrap 2/2/1 with justify-between and are jammed under the caption, which has weak contrast.","Use grid-cols-2 on mobile or show 3 facts, and raise the caption (VillaScene.tsx).","home/m-04-y2700.png"],
+["H-13","medium","image","Home · Mission pillars","all","Face cropped at the nose; soft 475px sources","'Plastic-free' cuts the woman's head at the nose. Two of the pillar images are 475×317 shown at 471×628 (2× upscale).","Use object-[50%_15%] and ≥1200px sources (Mission.tsx:11–21).","home/d-13-y9360.png"],
+["H-14","low","accessibility","Home · Mission","all","Section has no h2","The heading outline jumps from h2 'Coming up' to h3 'Pay it forward'.","Render the ScrubText statement as an h2 (Mission.tsx:30).",""],
+["H-15","medium","congested","Home · Rooms grid","tablet, mobile","Titles wrap over white beds; category label cramped","'TERRACE / SUITE' sits in white text over mosquito nets, and the tier label crowds the title.","Strengthen the gradient and stack the category above the title (RoomsGrid.tsx:44–47).","home/t-16-y9824.png"],
+["H-16","low","content","Home · Clinic price list","desktop","'60 / 90 min' shows a single price","The code keeps only the first price, so it's unclear which duration it's for.","Show both prices or 'from IDR 250,000' (Clinic.tsx:42).","home/d-14-y10080.png"],
+["H-17","low","accessibility","Home · Quote scene","all","Attribution unreadable; soft image","~12px gold caps over a busy sunset; the 972px source is stretched to 1416px.","Use a larger cream/80 figcaption and a larger source (QuoteScene.tsx:15).","home/d-17-y12240.png"],
+["H-18","medium","image","Home · Visual tour","all","Title and play button lost over a busy collage","A 45% scrim over high-contrast food and mandala tiles taken from 270–432px sources with mixed grading.","Use bg-ink/60 or a radial vignette and ≥800px tiles (VisualTour.tsx:30).","home/d-18-y12960.png"],
+["H-19","low","image","Home · General","desktop","Key images below retina resolution","The hero is 1440px shown at 1529px, the TM portrait is 792px in a portrait crop, and the rooms are 720px.","Re-export hero and scene images at 1920px and cards at 1200–1600px.","home/d-08-y5760.png"],
+
+// ---------- Retreats ----------
+["RT-01","high","responsive","/retreats · TM card","mobile","'TRANSCENDENTAL' overflows the card","At 390px the word measures 357px in a 326px box and clips at the rounded edge.","Lower the clamp minimum to clamp(1.9rem,8vw,4.8rem) or add break-words (app/retreats/page.tsx:53).","retreats/rm_m0.png"],
+["RT-02","medium","typography","/retreats · Card meta","mobile","'780' orphaned; meta text hard to read","'3, 5, 7 OR 10 DAYS — FROM USD 780' wraps with 780 alone; ~11px gold caps over a photo.","Shorten to 'From USD 780 · 3–10 days' and increase the size on mobile.","retreats/rm_m0.png"],
+["RT-03","medium","image","/retreats · Hero & quote","desktop","Soft upscaled images; wrong alt","Hero and quote are 972px sources at ~1416px. The hero alt says 'Yoga beside the pool' but it shows sunbathers.","Use ≥1920px sources and fix the alt (page.tsx:39).","retreats/rd_01.png"],
+["RT-04","low","ux","/retreats · Content","desktop","Thin index page; quote widow","Two cards and a quote, with no comparison of the programmes. 'SPIRIT.' is a widow.","Add a comparison row; use text-balance on QuoteScene.","retreats/rd_02.png"],
+["DX-01","high","image","/retreats/detox · Light Cleanse","all","Instagram screenshot used as a photo","It has a baked-in '@gaiaretreatcenter' caption and black side bars. On mobile the caption collides with the description.","Use a clean full-bleed meal photo (content/retreats.ts cleanses[1]).","retreats/dm_m0.png"],
+["DX-02","high","image","/retreats/detox · Before & during","all","Grid of flyers, a press screenshot and a collage","Testimonial graphics with ~4px text, a cropped YOGI TIMES web screenshot and a stitched collage alt-tagged 'Detox breakfast'.","Use real photography; render testimonials as HTML quotes and press as a logo link.","retreats/dd_04.png"],
+["DX-03","medium","spacing","/retreats/detox · Before & during","1024","Grey gaps in the image grid","The accordion column is taller, so the 2×2 grid stretches and shows ~100px grey bands.","Add self-start/content-start to the grid wrapper (components/page/Media.tsx:44).","retreats/dt_guidance.png"],
+["DX-04","high","image","/retreats/detox · CTA band","all","Seamed screenshot collage behind the CTA","A 3-panel screenshot collage with hard seams; cream copy sits over bright juice. It is also used as the 5-day package image.","Use one cohesive photo and a stronger scrim (page.tsx:109; retreats.ts:46).","retreats/dd_05.png"],
+["DX-05","medium","image","/retreats/detox · Videos","all","Pillarboxed talking-head thumbnails","4:3 thumbnails of vertical videos with black bars, all talking heads, though the copy promises juicing and sauna. No titles.","Use maxres or custom posters, add captions, and match the copy (Media.tsx:16).","retreats/dd_04.png"],
+["DX-06","high","ux","/retreats/detox · Choose your days","all","Price story contradicts the hero","The hero says from $780 pp, but the explorer opens on USD 2,100 'per room'. $780 only shows as small subtext after picking 3 days + Shared. In IDR mode the pp line stays in USD.","Lead with the per-person price, label private as 'Single occupancy', and format pp in the chosen currency (PackageExplorer.tsx:211).","retreats/dd_pkg5_shared_idr.png"],
+["DX-07","medium","animation","/retreats/detox · Choose your days","desktop, tablet","Section height jumps; prices wrap","Switching options changes the height by ~46px. IDR prices break ('IDR' / '40,800,000'), and at 1024 USD prices wrap too.","Use a fixed min-height, whitespace-nowrap and a smaller IDR size (PackageExplorer.tsx:187,223).","retreats/dt_m1.png"],
+["DX-08","medium","accessibility","/retreats/detox · Toggles","mobile","31px toggles with 10.5px labels","The Private/Shared and USD/IDR toggles are below the 44px tap target and hard to read.","Use py-3 and ≥0.75rem text (PackageExplorer.tsx:14).","retreats/dm_m1.png"],
+["DX-09","medium","image","/retreats/detox · Hero","desktop","Unflattering hero","A woman cropped at the edge holding a phone, with the headline across her arm, under a flat grey sky.","Choose a cleaner hero or reposition it (page.tsx:27).","retreats/dd_00.png"],
+["TM-01","high","image","/retreats/tm · A day at Gaia","all","Magazine-and-pasta photo, wrong alt","A magazine cover cropped mid-word ('eathe') next to a bowl of pasta, 576px at 1.5× upscale, alt-tagged 'meditation by the pool'.","Use a high-res meditation photo and fix the alt (page.tsx:93).","retreats/td_03.png"],
+["TM-02","high","image","/retreats/tm · Teacher portrait","all","Key trust image is soft","wayan-tm is 720×480 cropped into a portrait panel (1.57×, ~3× on retina). It is also used on /retreats.","Source a ≥1600px portrait of Wayan.","retreats/td_02.png"],
+["TM-03","high","image","/retreats/tm · Guest stories","all","Unreadable testimonial graphics from 2018–19","3 of 4 tiles are text graphics with ~5px text; the 4th has a clashing B&W grade. The pull quote is a link teaser floating in ~500px of empty space.","Use 2–3 live-text quotes with name and year, and one photo (page.tsx:96–113).","retreats/td_05.png"],
+["TM-04","medium","alignment","/retreats/tm · Programme days","all","Centred icon with left-aligned text","The Mark floats off the text axis. At 1024 titles sit at different heights. On mobile each one-line card is ~225px tall.","Use self-start on the Mark, justify-start, and md:min-h-56 (page.tsx:31).","retreats/td_02.png"],
+["TM-05","medium","ux","/retreats/tm · Rates","all","Per-room totals lead; tax rate conflicts with Detox","USD 3,390 is the headline figure and $1,695 pp is subtext. Tax shows 21% here vs 16% on Detox. Prices are staggered at 1024, with dead gaps on mobile.","Make per-person the headline, confirm the tax rate, and use a fixed title height (page.tsx:70–80).","retreats/td_04.png"],
+["TM-06","medium","content","/retreats/tm · Rates","all","'Rates 2026' with the year nearly over","There are no 2027 rates, so the page looks stale.","Publish 2027 rates or label them '2026–27' (page.tsx:59,118).","retreats/td_06.png"],
+["TM-07","medium","ux","/retreats/tm · Videos","all","Generic TM-organisation videos with no heading","Archival or stock TM videos sit inside the Rates section with nothing tying them to Gaia.","Move them to a titled 'Learn about TM' section, or drop them.","retreats/td_05.png"],
+["TM-08","medium","image","/retreats/tm · CTA band","desktop","Soft stock CTA image, reused","A 972px source stretched to 1522px; the same image is used on /upcoming-retreats.","Use a high-res Gaia-specific image (page.tsx:118).","retreats/td_07.png"],
+["TM-09","low","image","/retreats/tm · Hero","desktop","Headline across a head; wrong pose","'TRANSCENDENTAL' runs across the back of a head, and the scene shows savasana rather than seated meditation.","Use a seated-meditation hero or reposition it.","retreats/td_00.png"],
+["UR-01","critical","content","/upcoming-retreats · Hosted retreats","all","'Upcoming' retreats ended in 2025","Shiva Yoga (Jun 2025) and Reignite (Sep 2025) are listed as upcoming, and the form defaults to the expired Shiva retreat.","Update content/places.ts:180–197, filter out past dates at render time, add an empty state, and default the select to 'Choose a retreat'.","retreats/ud_01.png"],
+["UR-02","high","image","/upcoming-retreats · Images","all","Hero photo reused two screens later","Reignite uses the same savasana photo as the hero; Shiva uses a generic Unsplash terrace.","Use distinct, facilitator-specific photos.","retreats/ud_02.png"],
+["UR-03","medium","content","/upcoming-retreats · Signature cards","all","'Any day · 2026' vs 'All dates · 2026'","Inconsistent wording for the same idea, with no 2027 mentioned.","Use 'Year-round' consistently (page.tsx:16–17).","retreats/ud_01.png"],
+["UR-04","medium","accessibility","/upcoming-retreats · Images","all","Empty alt text","Signature and hosted images render alt=\"\". The hero alt says 'pool' but the photo shows an indoor shala.","Pass alt text, e.g. img(s.image, s.title) (page.tsx:32,54).","retreats/ud_00.png"],
+["UR-05","medium","accessibility","/upcoming-retreats · Form","all","Low-contrast form on dark","Underlines are cream/25 and labels 12px at 55%. No required markers, and outline:none.","Use cream/50 borders, cream/75 labels at ≥13px, 'Name *', and a visible focus style (EnquiryForm.tsx:27).","retreats/ud_form_empty.png"],
+
+// ---------- Venue / Activities / Therapies / Rooms ----------
+["VR-01","high","image","/venue-rental · Reviews","all","Testimonials are unreadable flyer graphics","8 Instagram-style flyers with ~7px text. Every tile is labelled 'Open image: Retreat leader review'.","Render quotes as HTML (quote, name, retreat, portrait) (page.tsx:111; places.ts venueTestimonials).","venue/vr-d-04.png"],
+["VR-02","medium","image","/venue-rental · The space","all","Collage tile shows a seam","The dining-area tile is a 1000×500 two-photo collage cropped square. The jungle-view tile repeats the CTA scene.","Use a single dining photo; use a different CTA image.","venue/vr-d-01.png"],
+["VR-03","medium","image","/venue-rental + /holistic-therapies · CTA","all","Soft phone photo reused on two pages","bali-gaia5 (1125×843) is stretched to ~1520px, and the same image closes both pages.","Use a ≥1920px image, different on each page.","venue/vr-d-06.png"],
+["VR-04","medium","ux","/venue-rental · Pricing","all","No base rate, but extras are priced","There is no nightly rate or minimum stay anywhere, yet extras are priced to the dollar.","Add 'from USD X / night, min N nights' to the facts strip.","venue/vr-d-03.png"],
+["VR-05","low","content","/venue-rental · Reviews header","all","Deposit note in the wrong place","The deposit/terms note sits beside the testimonials heading, and 'See terms' isn't a link.","Move it under Extras and link to /terms (page.tsx:109).","venue/vr-d-04.png"],
+["VR-06","low","alignment","/venue-rental · Extras","mobile","Ragged right edge","The 'Lunch & dinner' value wraps left while the others are right-aligned.","Use grid-cols-[auto_1fr] and text-right on dd (page.tsx:81).","venue/vr-m-04.png"],
+["VR-07","low","typography","/venue-rental · Included list","all","16px logo-mark bullets read as blobs","~1.5:1 contrast, and other pages use diamond bullets.","Use the gold diamond bullet as on /rooms (page.tsx:69).","venue/vr-d-bullets-zoom.png"],
+["VR-08","low","accessibility","/venue-rental · Headings","all","h1 → h3 skip","'Extras' is an h3 with no h2 before it; the statement isn't a heading.","Render the ScrubText as an h2 (page.tsx:64,78).",""],
+["VR-09","low","image","/venue-rental · Videos","all","Low-res thumbnails, generic labels","480×360 letterboxed hqdefault thumbnails labelled 'Play Venue video 2', one from 2019.","Use maxres or custom posters and visible titles (Media.tsx VideoStrip).","venue/vr-d-05.png"],
+["AC-01","high","image","/activities · Excursions","all","Photos don't match their captions","Monkey Forest shows rice terraces, Kecak shows a statue, and Tegenungan is a tourist selfie.","Use photos of the actual subjects (content/places.ts:109–111).","venue/ac-d-02.png"],
+["AC-02","high","responsive","/activities · Excursions","mobile","Card photos pixelated on mobile","sizes says 50vw but the cards are full-width, so the browser loads the 256w file.","sizes='(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw' (page.tsx:30).","venue/ac-m-02.png"],
+["AC-03","medium","image","/activities · Canang Sari card","all","7-photo collage as card background","The title and price sit over the busiest part of the collage.","Use one hero shot of the class (places.ts:106).","venue/ac-d-01.png"],
+["AC-04","medium","image","/activities · Canang Sari gallery","all","Off-topic, badly cropped photos","Photo 3 crops faces at the edges; photo 4 is Gunung Kawi. All share one alt.","Replace them and write unique alts (page.tsx:66).","venue/ac-d-03.png"],
+["AC-05","medium","content","/activities · Feature section","all","Feature repeats card 1; misplaced charity note","The feature duplicates the first card, contains a Tirta Empul charity paragraph, and links to a generic /contact.","Feature a different experience and move the charity note to the Tirta Empul card.","venue/ac-d-02.png"],
+["AC-06","medium","image","/activities · Hero & CTA","all","Soft images; heads cropped","The 1080px hero shows bare backs with heads cut off under the H1. The CTA is 1080×608 stretched.","Use ≥1920px temple or spring images.","venue/ac-d-03.png"],
+["AC-07","medium","congested","/activities · Grid","1024","Titles wrap to 3 lines at 1024","At 333px cards the text covers ~65% of each photo.","sm:grid-cols-2 xl:grid-cols-3, or a smaller title size (page.tsx:26–33).","venue/ac-t-700.png"],
+["HT-01","high","image","/holistic-therapies · Hero","all","Facebook-banner triptych hero","A 2050×780 three-photo banner with grey gutters; on mobile it is a pixelated torso close-up.","Use one real ≥1920px clinic or treatment photo (page.tsx:24).","venue/ht-m-00.png"],
+["HT-02","high","typography","/holistic-therapies · Spa package","mobile, 1024","Price breaks across lines","'USD' / '320' and the struck-through 'USD' / '500' each wrap onto two lines.","Use whitespace-nowrap and text-5xl md:text-6xl (page.tsx:51–53).","venue/ht-m-03.png"],
+["HT-03","medium","congested","/holistic-therapies · Treatments","1024","Table crammed at 1024","Names wrap and dual prices break mid-value.","Use the 7/5 split only from xl, and nowrap prices (page.tsx:31,41).","venue/ht-t-700.png"],
+["HT-04","medium","image","/holistic-therapies · Colonic image","all","Stock intestine model, blurry","A 600×400 stock anatomical image, off-brand, loaded at 256w on mobile.","Use a calm treatment-room photo with sizes='(min-width:1024px) 40vw, 100vw' (page.tsx:48).","venue/ht-m-03.png"],
+["HT-05","medium","ux","/holistic-therapies vs /venue-rental","all","Prices conflict and mix currencies","The colonic is IDR 1,125,000 (~USD 70) here but 'USD 50 / hour' on Venue extras.","Pick one currency and reconcile content/places.ts.","venue/ht-d-01.png"],
+["HT-06","medium","ux","Maps (therapies & contact)","all","Pin unlabelled; touch users get no cue","The pin has no 'Villa Gaia' label while competitors are labelled. The hint pill only shows on hover, and the keyboard activation drops focus.","Embed the Google place by name, show the hint on touch, add an address and directions link, and focus the iframe after activation (MapEmbed.tsx).","misc/contact-d-focus-map.png"],
+["HT-07","low","ux","/holistic-therapies · CTA & FAQ","all","CTA copy says WhatsApp but the primary is Enquire","The image is the villa, not the clinic, and FAQ 1 repeats the intro.","Make WhatsApp primary here, use a clinic image, and drop the repeated FAQ.","venue/ht-d-04.png"],
+["RM-01","medium","ux","/rooms · Room panels","all","7 near-identical full-screen panels","Canopy bed shots, 2–4 bullets each, and no price, size or room index.","Add a room comparison strip with anchors, ~80svh panels and varied lead photos (page.tsx:39).","venue/rm-d-04.png"],
+["RM-02","medium","image","/rooms · Photos","mobile","Gradient muddies photos with no text over them","A from-ink/50 gradient sits over every mobile room photo.","Remove the lg:hidden gradient (page.tsx:44).","venue/rm-m-01.png"],
+["RM-03","low","accessibility","/rooms · Thumbnails & links","all","Clipped focus ring; identical link text","overflow-hidden clips the focus ring. All seven 'Enquire about this room' links are identical and 16px tall.","Round each thumbnail instead, link to /contact?room=slug with an aria-label, and add py-3.","venue/rm-d-focus-thumb.png"],
+["RM-04","low","content","/rooms · Details","desktop","Uneven thumbnails; 'Budget' label; typo","Terrace Garden has 2 thumbnails rendered 2× larger. The first thumbnail repeats the main photo. 'Budget' is off-tone, and the alt has a typo ('Welcom').","Use 4 images or fixed columns, rename 'Budget' to 'Classic', and fix the alt.","venue/rm-d-09.png"],
+
+// ---------- Team / Past / Contact / Terms ----------
+["TE-01","high","overlap","/team · Hero","desktop","Headline sits on the staff's faces","'TEAM / GAIA' at 9rem crosses the first people at face height.","Use position '50% 20%' or put the title above the photo (team/page.tsx:22).","misc/team-d-0.png"],
+["TE-02","high","overlap","/team · CTA band","all","CTA copy over faces; same subject as the hero","Body text and buttons sit on the staff's faces, especially on mobile.","Use a non-people image for this band (team/page.tsx:54).","misc/team-m-3.png"],
+["TE-03","medium","image","/team · Portraits","all","Statue 'growing' out of heads; uneven framing","The same carved head sits behind each person, head heights vary, Kadek is soft, and a grayscale filter dulls the uniforms.","Re-crop to a consistent head height and drop the grayscale (team/page.tsx:34).","misc/team-d-1.png"],
+["TE-04","low","content","/team · Grid","all","Two identical 'Wayan · Housekeeping' cards","They read as a duplicate, and one image file is named 'wayan-chef'.","Tell them apart and verify the roles (places.ts:60–61).","misc/team-d-2.png"],
+["TE-05","low","ux","/team · Thank-you band","desktop","Post-booking copy; half-empty panel","'Thank you for choosing to retreat…' is odd before booking, and the right 40% is empty.","Replace it with a team intro above the grid.","misc/team-d-2.png"],
+["PR-01","high","image","/past-retreats · Lightbox","desktop","Low-res photos shown full-screen","fourseasons1 (479×319) is shown at ~1200px with JPEG blocking, plus ~11 Instagram screenshots and other 400–600px images.","Cap the display at the natural size, and drop or replace sources under ~1000px (content/past-retreats.ts).","misc/past-d-lightbox2.png"],
+["PR-02","medium","typography","/past-retreats · Index","all","'1 PHOTOS'; 10px action labels","Pluralisation bug; caps labels are 9.9px with 14px tap targets.","Pluralise, use ~0.75rem, and give a ≥44px hit area (RetreatIndex.tsx:69–79).","misc/past-d-2.png"],
+["PR-03","medium","alignment","/past-retreats · Index","desktop, tablet","Meta columns zig-zag","Dates and links sit at the middle of some rows and the top of others.","Use items-start on the rows and drop self-center on the Mark (RetreatIndex.tsx:50–51).","misc/past-d-1.png"],
+["PR-04","medium","alignment","/past-retreats · Index","mobile","Two left edges per row","The Mark indents the title, but the action row is flush left. The page is 12,847px tall.","Hide the Mark on mobile and start the actions at col 3.","misc/past-m-sheet.png"],
+["PR-05","medium","ux","/past-retreats · Index","all","37 ungrouped rows; dead titles look clickable","There is no year grouping or filter. Titles with no media are disabled buttons styled like live ones.","Group by year or add filters, and render media-less titles as plain text.","misc/past-d-sheetA.png"],
+["PR-06","medium","accessibility","/past-retreats · Index","all","Retreat titles aren't headings","37 retreats but only 2 headings; titles are buttons.","Wrap each title in an h3 with the button inside.",""],
+["PR-07","low","overlap","/past-retreats · Hover preview","desktop","Preview covers the hovered title","The 192×240 preview at cursor −120px hides the row title.","Offset it into the empty right column (RetreatIndex.tsx:22).","misc/past-d-hover.png"],
+["PR-08","low","image","/past-retreats · Strip & press note","desktop","Flyers in the strip; shouting press note","Mixed B&W and colour grading; the press note is set in all-caps display type with an exclamation mark.","Curate the strip and set the note as a sentence-case pull quote.","misc/past-d-1.png"],
+["CO-01","medium","accessibility","/contact · Form","all","Labels fail contrast; no required markers","ink/50 on cream is 3.49:1, and there are no inline errors.","Use ink/65, add 'Name *', and style :user-invalid (EnquiryForm.tsx:27–50).","misc/contact-d-1.png"],
+["CO-02","low","spacing","/contact · Info panel","desktop","Columns don't line up; empty lower half","The ink column has no heading and starts ~20px above 'Send an enquiry', and ~300px of its bottom is empty.","Add a matching h2 'Find us' plus hours or response time.","misc/contact-d-1.png"],
+["CO-03","medium","accessibility","/contact · Social links","mobile","11px links with 16px hit areas","'GOOGLE MAPS' wraps alone.","Use py-3 and ~0.75rem (contact/page.tsx:47).","misc/contact-m-sheet.png"],
+["TS-01","medium","image","/terms · Hero","desktop","Soft purple-vignette hero on a legal page","The 960px source is stretched, and a full-screen hero pushes the terms a whole screen down.","Use a compact 50–60svh hero variant for utility pages, with a neutral image.","misc/terms-d-0.png"],
+["TS-02","medium","typography","/terms · Content","desktop","~110-character lines; widows; one section at a time","No 'last updated' date, and the privacy policy is buried in an accordion.","max-w-[68ch], text-wrap: pretty, allow multiple open sections, add a date and a /terms#privacy anchor.","misc/terms-d-1.png"],
+["TS-03","low","spacing","/terms · Stacked","mobile","Double hairline","The aside border-b and accordion border-t sit ~48px apart.","Drop one border below lg (terms/page.tsx:19).","misc/terms-m-sheet.png"],
+["TS-04","medium","accessibility","/terms · Headings","all","Only an h1","Accordion titles are spans, so the page has no outline.","Add a headingLevel prop to Accordion.tsx.",""]
+];
+
+const sevOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+const sevColor = { critical: "var(--crit)", high: "var(--high)", medium: "var(--med)", low: "var(--low)" };
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pageOf = (p) => p.split(" · ")[0].replace(/ \+.*| vs .*/, "");
+
+const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+F.forEach((f) => counts[f[1]]++);
+$("#stats").innerHTML =
+  `<div class="stat"><b>${F.length}</b><span>findings</span></div>` +
+  Object.entries(counts).map(([k, v]) => `<div class="stat" style="border-top:3px solid ${sevColor[k]}"><b>${v}</b><span>${k}</span></div>`).join("") +
+  `<div class="stat"><b>${F.filter((f) => f[2] === "image").length}</b><span>image problems</span></div>`;
+
+const fill = (sel, values) => values.forEach((v) => sel.insertAdjacentHTML("beforeend", `<option>${esc(v)}</option>`));
+fill($("#fPage"), [...new Set(F.map((f) => pageOf(f[3])))]);
+fill($("#fCat"), [...new Set(F.map((f) => f[2]))].sort());
+
+function render() {
+  const q = $("#q").value.toLowerCase().trim();
+  const sev = $("#fSev").value, page = $("#fPage").value, cat = $("#fCat").value;
+  const rows = F.filter((f) =>
+    (!sev || f[1] === sev) && (!page || pageOf(f[3]) === page) && (!cat || f[2] === cat) &&
+    (!q || f.join(" ").toLowerCase().includes(q))
+  ).sort((a, b) => sevOrder[a[1]] - sevOrder[b[1]]);
+  $("#count").textContent = `${rows.length} of ${F.length}`;
+  $("#list").innerHTML = rows.map(([id, sv, cat, pg, vp, title, issue, fix, shot]) => `
+    <article class="card" style="--sev:${sevColor[sv]}">
+      <div class="meta"><span class="pill">${sv}</span><span class="id">${id}</span><span class="tag">${esc(pg)}</span><span class="tag">${cat}</span><span class="tag">${esc(vp)}</span></div>
+      <h4>${esc(title)}</h4>
+      <p class="issue">${esc(issue)}</p>
+      <p class="fix">${esc(fix)}</p>
+      ${shot ? `<a class="shot" href="shots/${shot.replace(".png", ".jpg")}" target="_blank" rel="noopener"><img loading="lazy" src="shots/${shot.replace(".png", ".jpg")}" alt="Screenshot for ${id}"></a>` : ""}
+    </article>`).join("");
+}
+["#q", "#fSev", "#fPage", "#fCat"].forEach((s) => $(s).addEventListener("input", render));
+render();
+
+const root = document.documentElement;
+try { const t = localStorage.getItem("audit-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+$("#themeToggle").addEventListener("click", () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("audit-theme", root.dataset.theme); } catch (e) {}
+});
+</script>
+</body>
+</html>

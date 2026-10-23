@@ -1,103 +1,146 @@
-import Image from "next/image";
+import Hero from "@/components/home/Hero";
+import VillaScene from "@/components/home/VillaScene";
+import RetreatsScroller from "@/components/home/RetreatsScroller";
+import UpcomingList from "@/components/home/UpcomingList";
+import Mission from "@/components/home/Mission";
+import Clinic from "@/components/home/Clinic";
+import RoomsGrid from "@/components/home/RoomsGrid";
+import QuoteScene from "@/components/home/QuoteScene";
+import VisualTour from "@/components/home/VisualTour";
+import CtaBand from "@/components/layout/CtaBand";
+import { img } from "@/content/img";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      <Hero image={img("yogagaiarc", "Morning yoga in the open-air shala at Villa Gaia")} />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      <VillaScene
+        chapters={[
+          {
+            image: img("villa-gaia-interior-1", "Marble and teak interior of Villa Gaia opening onto the pool"),
+            title: "Marble, teak & open air",
+            line: "Eight bedrooms around a semi-open living space and dining terrace.",
+          },
+          {
+            image: img("villa-gaia-bali-pool-2", "Chlorine-free pool at Villa Gaia"),
+            title: "Water, heat & stillness",
+            line: "Chlorine-free pool, far-infrared sauna, hot tub and massage room.",
+          },
+          {
+            image: img("img-0016", "View over the rice terraces of Ubud"),
+            title: "Fifteen minutes to Ubud",
+            line: "A short walk to town, 90 minutes from Ngurah Rai Airport.",
+          },
+        ]}
+      />
+
+      <RetreatsScroller
+        cards={[
+          {
+            title: "Detox & Yoga",
+            line: "A deep or light cleanse with daily yoga, colonics and massage.",
+            meta: "3 – 10 days · from USD 780",
+            href: "/retreats/detox",
+            image: img("4b8ca3148ca541bdadc687648eeff50a", "Fresh cold-pressed juices"),
+          },
+          {
+            title: "Transcendental Meditation",
+            line: "Learn TM in six days with Balinese teacher I Wayan Sutrisna.",
+            meta: "6 days · from USD 1,695",
+            href: "/retreats/transcendental-meditation",
+            image: img("wayan-tm", "TM teacher I Wayan Sutrisna"),
+          },
+          {
+            title: "Private Villa Rental",
+            line: "The whole villa for your retreat, training or celebration.",
+            meta: "16 – 18 guests · 8 bedrooms",
+            href: "/venue-rental",
+            image: img("ashtanga-yoga-retreat-by-the-pool-gaia-retreat-center-ubud-bali", "Group yoga by the pool"),
+          },
+          {
+            title: "Wellness Retreats",
+            line: "Ashtanga, teacher trainings and raw food chef courses with global facilitators.",
+            meta: "Hosted programmes",
+            href: "/upcoming-retreats",
+            image: img("savasana-by-the-pool-bali", "Savasana beside the pool"),
+          },
+        ]}
+      />
+
+      <UpcomingList
+        title="Arrive any day"
+        rows={[
+          {
+            when: "Any day",
+            title: "Detox & Yoga Retreat",
+            who: "Signature programme · 3, 5, 7 or 10 days",
+            href: "/retreats/detox",
+            image: img("coconut-water-in-bali-villa-gaia-retreat", "Fresh coconut"),
+          },
+          {
+            when: "Year-round",
+            title: "Transcendental Meditation",
+            who: "With I Wayan Sutrisna · 6 days",
+            href: "/retreats/transcendental-meditation",
+            image: img("more-mindful-woman-window-1080x675", "Meditating by the window"),
+          },
+          {
+            when: "5 days · any time",
+            title: "Wellness & Detox Spa Package",
+            who: "Juices, float, sauna, colonic & lymphatic massage",
+            href: "/holistic-therapies",
+            image: img("screenshot-2026-01-09-at-7-55-19-a-m", "Detox juices and turmeric"),
+          },
+          {
+            when: "Your dates",
+            title: "Host your own retreat",
+            who: "Whole-villa rental for 16 – 18 guests",
+            href: "/venue-rental",
+            image: img("opening-circle-gaia-retreat-center", "Opening circle at Villa Gaia"),
+          },
+        ]}
+      />
+
+      <Mission />
+      <Clinic />
+      <RoomsGrid />
+
+      <QuoteScene
+        image={img("sunset-in-bali-villa-gaia-retreat", "Sunset over the palms at Villa Gaia")}
+        quote="Just living is not enough… one must have sunshine, freedom and a little flower."
+        by="Hans Christian Andersen"
+      />
+
+      <VisualTour
+        top={[
+          img("200hr-aligned-flow-elements-yoga-teacher-training-ubud-bali-pool", "Bougainvillea beside the pool at Villa Gaia"),
+          img("flower-mandala-ubud-bali-yoga-retreat-center", "Flower mandala at Gaia Retreat Center"),
+          img("bali-gaia6", "Carved wooden entrance gate at Villa Gaia"),
+          img("villa-gaia-retreat-center-breakfast-1", "Breakfast at Villa Gaia"),
+          img("ashtangis-by-the-pool-at-villa-gaia", "Ashtanga yoga by the pool at Villa Gaia"),
+          img("sunrise-in-bali-villa-giaa", "Sunrise over Villa Gaia"),
+          img("hang-drum-bali", "Hang drum at Villa Gaia"),
+          img("pool-view-200hr-bali-ytt-yoga-teacher-training-1", "Pool view during a yoga teacher training at Villa Gaia"),
+        ]}
+        bottom={[
+          img("dsc03563", "Ganesha statue and marigold offerings at Villa Gaia"),
+          img("betsy-hanson-nourish-you-singing-retreat-villa-gaia-bali-10", "Singing retreat circle around a flower mandala"),
+          img("breakfast-fruits-in-bali-at-villa-gaia", "Tropical fruit breakfast at Villa Gaia"),
+          img("pool-200hr-bali-yoga-teacher-training-tulum-richelle", "Villa Gaia and its pool"),
+          img("sound-bowl", "Tibetan singing bowl"),
+          img("dsc03915", "Balinese blessing ceremony in the garden"),
+          img("lunch-in-bamboo-bali", "Lunch served in bamboo at Villa Gaia"),
+          img("pranavayu-yoga-by-david-magone", "Yoga class in the shala at Villa Gaia"),
+        ]}
+      />
+
+      <CtaBand />
+    </>
   );
 }
